@@ -635,18 +635,12 @@ function pickVocab(mode){
 function pickQ(b){
   const T = {fill:['Điền từ', 'Gõ một thuật ngữ vào chỗ trống, trang chấm ngay.'], envi:['Anh → Việt', 'Dịch câu tiếng Anh sang tiếng Việt, rồi so với câu mẫu.'], vien:['Việt → Anh', 'Dịch câu tiếng Việt sang tiếng Anh, rồi so với câu mẫu.']}[b];
   $('mpkT').textContent = T[0]; $('mpkS').textContent = T[1];
-  $('mpkBody').innerHTML = `<h3>Nguồn câu hỏi</h3>${chipRow('src', [['all', 'Tất cả'], ['de', 'Theo đề kiểm tra'], ['gt', 'Giáo trình'], ['211', 'Bài 2.11–2.12'], ['wrong', 'Câu đã sai'], ['new', 'Câu chưa làm']], false, ['all'])}
+  $('mpkBody').innerHTML = `<p class="sub">Câu hỏi lấy chung từ đề kiểm tra, giáo trình và bài 2.11–2.12. Câu chưa làm và câu từng sai được ưu tiên ra trước.</p>
     <div class="fields"><label class="fld">Số câu<select id="pkN"><option value="10">10 câu</option><option value="20" selected>20 câu</option><option value="0">Tất cả</option></select></label></div>
     <label class="chk"><input type="checkbox" id="pkShuf" checked><span>Trộn thứ tự câu</span></label>`;
   pickCb = () => {
-    const s = chipVals('src')[0], n = +$('pkN').value;
-    let ids = QB[b].map((q, i) => ({q, id: qid(b, i)}));
-    if (['de', 'gt', '211'].includes(s)) ids = ids.filter(x => x.q.s === s);
-    if (s === 'wrong') ids = ids.filter(x => U.q[x.id] && U.q[x.id].l === 0);
-    if (s === 'new') ids = ids.filter(x => !U.q[x.id]);
-    ids = ids.map(x => x.id);
-    if (!ids.length) { toast('Không có câu nào khớp lựa chọn này.'); return false; }
-    if ($('pkShuf').checked) ids = shuffle(ids);
+    const n = +$('pkN').value, pre = b[0];
+    let ids = $('pkShuf').checked ? drawFrom(QB[b], pre, QB[b].length).map(i => qid(b, i)) : QB[b].map((_, i) => qid(b, i));
     if (n) ids = ids.slice(0, n);
     startQ(b, ids, T[0]);
   };
