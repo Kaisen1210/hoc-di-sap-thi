@@ -64,6 +64,27 @@ h2.sec .tag{font-family:"Be Vietnam Pro";font-size:13px;font-weight:800;backgrou
 .track{display:flex;height:9px;border-radius:999px;background:#eee7fb;overflow:hidden}
 .track i{display:block;height:100%}.track .g{background:#20c36d}.track .r{background:#ff6b7a}.track .y{background:var(--yel)}
 .pod.big{min-height:150px}
+.smart{display:flex;align-items:center;gap:12px;max-width:760px;margin:22px auto 0;background:#fff;color:var(--ink);border-radius:20px;padding:12px 12px 12px 14px;box-shadow:0 6px 0 #d7cdf8,0 14px 24px rgba(0,0,0,.25)}
+.smart .sic{flex:none;width:46px;height:46px;border-radius:14px;background:#ff4f9a;display:grid;place-items:center;font-size:24px}
+.smart .stx{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.smart .stx b{font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:800;font-size:21px}
+.smart .stx span{font-weight:600;font-size:13.5px;color:#5d5470}
+.smart .stx span b{font-family:inherit;font-size:inherit;color:#e8336f}
+.sgo{flex:none;border-radius:999px;background:var(--yel);color:#4a2c00;font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:800;font-size:18px;padding:.4em 1.1em .32em;min-height:46px;box-shadow:0 4px 0 #c49300;transition:transform .15s}
+.sgo:hover{transform:translateY(-2px)}.sgo:active{transform:translateY(3px);box-shadow:0 1px 0 #c49300}
+.smore{flex:none;border-radius:999px;background:#f1ecff;color:#4a30b0;font-weight:800;font-size:14px;padding:.5em .95em;min-height:46px}
+.smore:hover{background:#e4dbff}
+@media(max-width:560px){.smart{flex-wrap:wrap}.smart .stx{flex-basis:calc(100% - 60px)}.sgo,.smore{flex:1}}
+.pod.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;background:#fff7d6}
+.pod.wide .nm{font-size:26px}.pod.wide .meta{font-size:14.5px}
+.mlist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mrow{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:#fff;border:2px solid #eadcbc;border-radius:16px;padding:10px 12px;min-height:58px;transition:border-color .15s}
+.mrow:hover{border-color:#f4a300}
+.mrow .ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:19px;font-weight:800}
+.mrow .t{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.mrow .t b{font-weight:800;font-size:16px;color:var(--ink)}
+.mrow .t span{font-weight:600;font-size:13px;color:#6b5b4a}
+.mrow .n{flex:none;font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:800;font-size:20px;color:#4a30b0}
 .note{color:var(--mut);font-weight:600;font-size:13.5px;text-align:center;margin-top:26px}
 
 /* PLAY OVERLAY */
@@ -259,18 +280,17 @@ body:not(.owner) .own{display:none!important}
     <div class="acts" style="margin-bottom:-8px"><button class="who" type="button" id="bWho"></button></div>
     <div class="acts">
       <button class="bigbtn" id="bResume" type="button"></button>
-      <button class="bigbtn" id="bQuick" type="button">⚡ Học 10 từ ngay</button>
       <button class="roundbtn" id="bSet" type="button" title="Cài đặt, sao lưu và quản lý" aria-label="Cài đặt, sao lưu và quản lý"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
     </div>
-    <h2 class="sec">Học từ mới <span class="tag">7 mục</span></h2>
-    <p class="secsub">Từ vựng lấy từ vở ghi, giáo trình English for Mathematics và file 2.11–2.12. Câu hỏi có lời giải mẫu.</p>
+    <div class="smart" id="smart">
+      <span class="sic" aria-hidden="true">🧠</span>
+      <div class="stx"><b>Ôn thông minh</b><span id="smartLine"></span></div>
+      <button class="sgo" type="button" id="bQuick">Học 10 từ</button>
+      <button class="smore" type="button" id="bMore" aria-label="Thêm cách ôn">Thêm</button>
+    </div>
+    <h2 class="sec">Học và luyện đề <span class="tag">9 mục</span></h2>
+    <p class="secsub">Từ vựng lấy từ vở ghi, giáo trình English for Mathematics và file 2.11–2.12. Mọi câu đều có lời giải mẫu.</p>
     <div class="grid" id="learn"></div>
-    <h2 class="sec">Ôn thông minh <span class="tag">kiểu Quizlet</span></h2>
-    <p class="secsub">Trang tự nhớ từ bạn hay sai và nhắc ôn lại đúng lúc sắp quên.</p>
-    <div class="grid" id="smart"></div>
-    <h2 class="sec">Luyện đề thi <span class="tag">15 câu / đề</span></h2>
-    <p class="secsub">Mỗi lần bấm là một đề mới bốc ngẫu nhiên: 4 câu Anh → Việt, 4 câu Việt → Anh, 4 câu điền từ, 1 bài đại số, 1 bài hình học, 1 bài giảng.</p>
-    <div class="grid" id="exams"></div>
     <p class="note" id="syncNote">Tiến độ được lưu trong máy này.</p>
   </main>
 </div>
@@ -307,6 +327,16 @@ body:not(.owner) .own{display:none!important}
     </div>
     <div class="fields"><label class="fld">Thời gian<select id="exT"><option value="0">Không giới hạn</option><option value="50" selected>50 phút (như bài kiểm tra)</option><option value="60">60 phút</option><option value="90">90 phút</option></select></label></div>
     <div class="row"><button class="pbtn psoft" type="button" data-close>Để sau</button><button class="pbtn pgo" type="button" id="bExamGo">Bốc đề</button></div>
+  </div>
+</div>
+
+<!-- ôn thông minh: thêm -->
+<div class="modal" id="mMore" role="dialog" aria-modal="true" aria-labelledby="mmT">
+  <div class="panel" style="width:min(520px,100%)">
+    <h2 id="mmT">Ôn thông minh</h2>
+    <p class="sub">Trang tự nhớ từ bạn hay sai và nhắc ôn lại đúng lúc sắp quên.</p>
+    <div class="mlist" id="moreList"></div>
+    <div class="row"><button class="pbtn psoft" type="button" data-close>Đóng</button></div>
   </div>
 </div>
 
@@ -514,23 +544,24 @@ function renderHome(){
     pod('geo', '7', '#1aa3d9', 'Bài tập hình học', 'Hình phẳng và hình không gian', `<b>${D.geo.length}</b> bài · Đã làm <b>${pstat('g', D.geo)}</b> · có lời giải mẫu`),
     pod('teach', '★', '#0c9b5e', 'Viết bài giảng', 'Teaching script 120–180 từ', `<b>${D.teach.length}</b> đề · Đã viết <b>${pstat('t', D.teach)}</b> · có bài mẫu`),
   ].join('');
-  $('smart').innerHTML = [
-    pod('learn', '🧠', '#ff4f9a', 'Học thông minh', 'Trắc nghiệm rồi tự gõ từ', dueN ? `<b>${dueN}</b> từ đến hạn ôn lại` : 'Mỗi lượt 10 từ, sai sẽ hỏi lại'),
-    pod('hard', '⭐', '#f4a300', 'Từ hay sai & gắn sao', 'Lật lại những từ khó', `<b>${hard}</b> từ`),
-    pod('wrongq', '↺', '#e8336f', 'Làm lại câu sai', 'Điền từ và dịch', `<b>${qwrong}</b> câu sai ở lần gần nhất`),
-    pod('book', '📖', '#4a30b0', 'Sổ từ vựng', 'Tra từ, nghe đọc, xem ghi chú', `<b>${W.filter(w => w.fix).length}</b> từ có ghi chú sửa nghĩa so với vở`),
-  ].join('');
   const last = U.ex[U.ex.length - 1];
-  $('exams').innerHTML = [
-    pod('ex1', '✓', '#2f7cf6', 'Làm câu nào xem đáp án câu đó', 'Vừa làm vừa học', 'Bốc ngẫu nhiên 15 câu theo form thi'),
-    pod('ex2', '⏱', '#e8336f', 'Làm hết mới xem đáp án', 'Như thi thật', last ? `Lần gần nhất: <b>${fmt(last.s)}</b> điểm` : 'Nộp bài xong mới hiện đáp án'),
-    pod('hist', '📈', '#13a196', 'Lịch sử điểm', 'Xem lại các đề đã làm', `<b>${U.ex.length}</b> đề đã chấm`),
-  ].join('');
+  $('learn').insertAdjacentHTML('afterbegin', `<button class="pod wide" type="button" data-go="exam" style="--c:#e8336f"><div class="top"><span class="ic">✍</span><span class="nm">Luyện đề thi<small>15 câu bốc ngẫu nhiên theo form thi, thang 10 điểm</small></span></div><div class="meta">${last ? `Lần gần nhất: <b>${fmt(last.s)}</b> điểm · ${U.ex.length} đề đã chấm` : 'Chọn: xem đáp án từng câu, hoặc làm hết mới xem'}</div></button>`);
+  $('smartLine').innerHTML = dueN ? `<b>${dueN}</b> từ đến hạn ôn lại` : hard ? `${hard} từ hay sai đang chờ bạn` : 'Trắc nghiệm rồi tự gõ, sai thì hỏi lại';
+  moreRows = [
+    ['hard', '⭐', '#f4a300', 'Từ hay sai & gắn sao', 'Lật lại những từ khó', hard],
+    ['wrongq', '↺', '#e8336f', 'Làm lại câu sai', 'Điền từ và dịch, lần gần nhất sai', qwrong],
+    ['learnpick', '🧠', '#ff4f9a', 'Học thông minh theo chủ đề', 'Chọn chủ đề hoặc loại từ trước khi học', ''],
+    ['book', '📖', '#4a30b0', 'Sổ từ vựng', 'Tra từ, nghe đọc, xem ghi chú sửa nghĩa', W.length],
+    ['hist', '📈', '#13a196', 'Lịch sử điểm', 'Xem lại các đề đã làm', U.ex.length],
+  ];
   const c = U.cur;
   if (c && c.kind === 'exam' && !c.done) { $('bResume').classList.remove('hide'); $('bResume').textContent = `Làm tiếp đề đang dở`; } else $('bResume').classList.add('hide');
   showSync();
 }
+let moreRows = [];
 document.querySelector('main').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+$('bMore').onclick = () => { if (!S.me) return openWho(); $('moreList').innerHTML = moreRows.map(([id, ic, c, nm, sm, n]) => `<button class="mrow" type="button" data-more="${id}" style="--c:${c}"><span class="ic">${ic}</span><span class="t"><b>${nm}</b><span>${sm}</span></span><span class="n">${n}</span></button>`).join(''); open('mMore'); };
+$('moreList').addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; close('mMore'); const id = b.dataset.more; setTimeout(() => go(id === 'learnpick' ? 'learn' : id), 30); });
 function go(id){
   if (!S.me) { openWho(); return; }
   if (['flash','match','learn'].includes(id)) return pickVocab(id);
@@ -539,7 +570,7 @@ function go(id){
   if (id === 'wrongq') { const ks = Object.keys(U.q).filter(k => /^[fev]/.test(k) && U.q[k].l === 0); if (!ks.length) return toast('Chưa có câu sai nào. Tuyệt vời!'); return startQ('mix', ks, 'Làm lại câu sai'); }
   if (['alg','geo','teach'].includes(id)) return startProbs(id);
   if (id === 'book') return startBook();
-  if (id === 'ex1' || id === 'ex2') { pickExMode(id === 'ex1' ? 1 : 2); return open('mExam'); }
+  if (id === 'exam' || id === 'ex1' || id === 'ex2') { pickExMode(id === 'ex1' ? 1 : id === 'ex2' ? 2 : (exMode || 1)); return open('mExam'); }
   if (id === 'hist') return showHist();
 }
 $('bQuick').onclick = () => { if (!S.me) return openWho(); startLearn(W.map(w => w.id), 'Học 10 từ ngay'); };
