@@ -65,7 +65,9 @@ h2.sec .tag{font-family:"Be Vietnam Pro";font-size:13px;font-weight:800;backgrou
 .track i{display:block;height:100%}.track .g{background:#20c36d}.track .r{background:#ff6b7a}.track .y{background:var(--yel)}
 .pod.big{min-height:150px}
 .smart{display:flex;align-items:center;gap:12px;max-width:760px;margin:22px auto 0;background:#fff;color:var(--ink);border-radius:20px;padding:12px 12px 12px 14px;box-shadow:0 6px 0 #d7cdf8,0 14px 24px rgba(0,0,0,.25)}
-.smart .sic{flex:none;width:46px;height:46px;border-radius:14px;background:#ff4f9a;display:grid;place-items:center;font-size:24px}
+.smart .smain{flex:1;display:flex;align-items:center;gap:12px;text-align:left;border-radius:14px;padding:2px;color:inherit}
+.smart .smain:hover .sic{transform:scale(1.08)}
+.smart .sic{transition:transform .15s;flex:none;width:46px;height:46px;border-radius:14px;background:#ff4f9a;display:grid;place-items:center;font-size:24px}
 .smart .stx{flex:1;display:flex;flex-direction:column;line-height:1.25}
 .smart .stx b{font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:800;font-size:21px}
 .smart .stx span{font-weight:600;font-size:13.5px;color:#5d5470}
@@ -74,7 +76,7 @@ h2.sec .tag{font-family:"Be Vietnam Pro";font-size:13px;font-weight:800;backgrou
 .sgo:hover{transform:translateY(-2px)}.sgo:active{transform:translateY(3px);box-shadow:0 1px 0 #c49300}
 .smore{flex:none;border-radius:999px;background:#f1ecff;color:#4a30b0;font-weight:800;font-size:14px;padding:.5em .95em;min-height:46px}
 .smore:hover{background:#e4dbff}
-@media(max-width:560px){.smart{flex-wrap:wrap}.smart .stx{flex-basis:calc(100% - 60px)}.sgo,.smore{flex:1}}
+
 .grid.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pod.hub{min-height:190px;padding:20px 20px 18px;gap:10px;justify-content:space-between}
 .pod.hub .ic{width:58px;height:58px;font-size:30px;border-radius:18px}
@@ -295,9 +297,7 @@ body:not(.owner) .own{display:none!important}
       <button class="roundbtn" id="bSet" type="button" title="Cài đặt, sao lưu và quản lý" aria-label="Cài đặt, sao lưu và quản lý"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
     </div>
     <div class="smart" id="smart">
-      <span class="sic" aria-hidden="true">🧠</span>
-      <div class="stx"><b>Ôn thông minh</b><span id="smartLine"></span></div>
-      <button class="sgo" type="button" id="bQuick">Học 10 từ</button>
+      <button class="smain" type="button" id="bQuick"><span class="sic" aria-hidden="true">🧠</span><span class="stx"><b>Ôn thông minh</b><span id="smartLine"></span></span></button>
       <button class="smore" type="button" id="bMore" aria-label="Thêm cách ôn">Thêm</button>
     </div>
     <h2 class="sec">Chọn mục ôn</h2>
@@ -567,8 +567,8 @@ function renderHome(){
     ['teach', '★', '#0c9b5e', 'Viết bài giảng', 'Teaching script 120–180 từ', `<b>${D.teach.length}</b> đề · Đã viết <b>${pstat('t', D.teach)}</b> · có bài mẫu`],
   ];
   const last = U.ex[U.ex.length - 1];
-  $('learn').innerHTML = `<button class="pod hub" type="button" data-go="learnhub" style="--c:#e8336f"><div class="top"><span class="ic">📚</span><span class="nm">Học từ mới<small>Flashcard, nối từ, điền từ, dịch, bài tập, bài giảng</small></span></div><div class="meta">Đã thuộc <b>${kn}</b>/${W.length} từ · Đã làm <b>${qd}</b> câu</div>${trk(kn, seen - kn, W.length)}<span class="go">8 cách luyện</span></button>`
-    + `<button class="pod hub" type="button" data-go="exam" style="--c:#2f7cf6"><div class="top"><span class="ic">✍</span><span class="nm">Luyện đề thi<small>15 câu bốc ngẫu nhiên theo form thi, thang 10 điểm</small></span></div><div class="meta">${last ? `Lần gần nhất: <b>${fmt(last.s)}</b> điểm · Cao nhất <b>${fmt(best)}</b> · ${U.ex.length} đề` : 'Chưa làm đề nào. Bốc đề đầu tiên nào!'}</div><span class="go">2 cách làm đề</span></button>`;
+  $('learn').innerHTML = `<button class="pod hub" type="button" data-go="learnhub" style="--c:#e8336f"><div class="top"><span class="ic">📚</span><span class="nm">Học từ mới<small>Flashcard, nối từ, điền từ, dịch, bài tập, bài giảng</small></span></div><div class="meta">Đã thuộc <b>${kn}</b>/${W.length} từ · Đã làm <b>${qd}</b> câu</div>${trk(kn, seen - kn, W.length)}</button>`
+    + `<button class="pod hub" type="button" data-go="exam" style="--c:#2f7cf6"><div class="top"><span class="ic">✍</span><span class="nm">Luyện đề thi<small>15 câu bốc ngẫu nhiên theo form thi, thang 10 điểm</small></span></div><div class="meta">${last ? `Lần gần nhất: <b>${fmt(last.s)}</b> điểm · Cao nhất <b>${fmt(best)}</b> · ${U.ex.length} đề` : 'Chưa làm đề nào. Bốc đề đầu tiên nào!'}</div></button>`;
   $('smartLine').innerHTML = dueN ? `<b>${dueN}</b> từ đến hạn ôn lại` : hard ? `${hard} từ hay sai đang chờ bạn` : 'Trắc nghiệm rồi tự gõ, sai thì hỏi lại';
   moreRows = [
     ['hard', '⭐', '#f4a300', 'Từ hay sai & gắn sao', 'Lật lại những từ khó', hard],
