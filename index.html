@@ -618,12 +618,12 @@ function pickVocab(mode){
   const T = {flash:['Flashcard', 'Chọn chủ đề và loại từ muốn lật.'], match:['Nối từ vựng', 'Mỗi ván 6 cặp từ, ghép càng nhanh càng tốt.'], learn:['Học thông minh', 'Mỗi lượt 10 từ: chọn nghĩa đúng, rồi tự gõ từ tiếng Anh.']}[mode];
   $('mpkT').textContent = T[0]; $('mpkS').textContent = T[1];
   $('mpkBody').innerHTML = `<h3>Chủ đề</h3>${chipRow('top', [['all', 'Tất cả']].concat(Object.entries(TOP)), true, ['all'])}
-    <h3>Loại từ</h3>${chipRow('flt', [['all', 'Tất cả'], ['new', 'Chưa thuộc'], ['hard', 'Hay sai'], ['star', 'Gắn sao'], ['hot', 'Lớp mình hay sai'], ['211', 'Bài 2.11–2.12']], false, ['all'])}
+    <h3>Loại từ</h3>${chipRow('flt', [['all', 'Tất cả'], ['new', 'Chưa thuộc'], ['hard', 'Hay sai'], ['star', 'Gắn sao']], false, ['all'])}
     ${mode === 'flash' ? `<h3>Mặt trước của thẻ</h3>${chipRow('front', [['en', 'Tiếng Anh'], ['vi', 'Tiếng Việt']], false, ['en'])}<label class="chk"><input type="checkbox" id="pkShuf" checked><span>Trộn thứ tự thẻ</span></label>` : ''}`;
   pickCb = () => {
     const tops = chipVals('top'), f = chipVals('flt')[0];
     let ws = W.filter(w => tops.includes('all') || tops.includes(w.t));
-    if (f === 'new') ws = ws.filter(w => !known(w.id)); if (f === 'hard') ws = ws.filter(w => U.w[w.id] && U.w[w.id].x > 0); if (f === 'star') ws = ws.filter(w => starred(w.id)); if (f === 'hot') ws = ws.filter(w => w.hot || w.fix); if (f === '211') ws = ws.filter(w => w.src);
+    if (f === 'new') ws = ws.filter(w => !known(w.id)); if (f === 'hard') ws = ws.filter(w => U.w[w.id] && U.w[w.id].x > 0); if (f === 'star') ws = ws.filter(w => starred(w.id));
     if (!ws.length) { toast('Không có từ nào khớp lựa chọn này.'); return false; }
     const ids = ws.map(w => w.id);
     if (mode === 'flash') startFlash($('pkShuf').checked ? shuffle(ids) : ids, {front: chipVals('front')[0], title:'Flashcard'});
@@ -660,7 +660,7 @@ function drawFlash(){
   const w = wordById(P.ids[P.i]); if (!w) { P.i++; return drawFlash(); }
   const st = U.w[w.id] || {};
   const en = `<div class="w">${esc(w.en)}</div>`, vi = `<div class="w">${esc(w.vi)}</div>`;
-  const tags = `<div class="tl"><span class="chip" style="background:${TCOL[w.t]}22;color:${TCOL[w.t]}">${esc(TOP[w.t])}</span>${w.hot ? '<span class="chip hot">Lớp hay sai</span>' : ''}${w.src ? `<span class="chip src">Bài ${esc(w.src)}</span>` : ''}${known(w.id) ? '<span class="chip src">Đã thuộc</span>' : ''}</div>`;
+  const tags = `<div class="tl"><span class="chip" style="background:${TCOL[w.t]}22;color:${TCOL[w.t]}">${esc(TOP[w.t])}</span>${known(w.id) ? '<span class="chip src">Đã thuộc</span>' : ''}</div>`;
   const fix = w.fix ? `<div class="fixnote">Vở ghi "${esc(w.fix)}". Nghĩa đúng: ${esc(w.vi)}</div>` : '';
   const btns = `<div class="side-btns"><button class="ibtn" type="button" data-a="spk" aria-label="Đọc to">${SPK}</button><button class="ibtn${st.s ? ' on' : ''}" type="button" data-a="star" aria-label="Gắn sao">${STAR(st.s)}</button></div>`;
   const front = P.front === 'en' ? en : vi, back = P.front === 'en' ? vi + fix : en;
@@ -784,7 +784,7 @@ function drawQ(){
   if (P.i >= P.ids.length) return endQ();
   const id = P.ids[P.i], {b, q} = getQ(id), r = P.res[id];
   bar(Object.keys(P.res).length / P.ids.length); $('pinfo').textContent = `${P.i + 1}/${P.ids.length}`;
-  const head = `<div class="qhead"><span class="qnum">${b === 'fill' ? 'Điền từ' : b === 'envi' ? 'Anh → Việt' : 'Việt → Anh'}</span><span class="chip src">${esc(SRC[q.s])}</span>${U.q[id] && U.q[id].l === 0 ? '<span class="chip hot">Lần trước sai</span>' : ''}</div>`;
+  const head = `<div class="qhead"><span class="qnum">${b === 'fill' ? 'Điền từ' : b === 'envi' ? 'Anh → Việt' : 'Việt → Anh'}</span>${U.q[id] && U.q[id].l === 0 ? '<span class="chip hot">Lần trước sai</span>' : ''}</div>`;
   let h = `<div class="card">${head}`;
   if (b === 'fill') h += `<div class="qtext">${blankHtml(q.q)}</div><input class="ans-in" id="qIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ thuật ngữ vào đây rồi bấm Enter">`;
   else h += `<div class="qtext">${esc(q.q)}${b === 'envi' ? ` <button class="ibtn" type="button" id="qSpk" style="display:inline-grid;vertical-align:middle" aria-label="Đọc câu">${SPK}</button>` : ''}</div><textarea class="ans-in" id="qIn" placeholder="${b === 'envi' ? 'Viết bản dịch tiếng Việt của bạn' : 'Write your English translation'}"></textarea>`;
