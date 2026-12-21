@@ -75,6 +75,18 @@ h2.sec .tag{font-family:"Be Vietnam Pro";font-size:13px;font-weight:800;backgrou
 .smore{flex:none;border-radius:999px;background:#f1ecff;color:#4a30b0;font-weight:800;font-size:14px;padding:.5em .95em;min-height:46px}
 .smore:hover{background:#e4dbff}
 @media(max-width:560px){.smart{flex-wrap:wrap}.smart .stx{flex-basis:calc(100% - 60px)}.sgo,.smore{flex:1}}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.pod.hub{min-height:190px;padding:20px 20px 18px;gap:10px;justify-content:space-between}
+.pod.hub .ic{width:58px;height:58px;font-size:30px;border-radius:18px}
+.pod.hub .nm{font-size:30px}.pod.hub .nm small{font-size:13.5px}
+.pod.hub .meta{font-size:14.5px}
+.pod.hub .go{align-self:flex-start;border-radius:999px;background:var(--c);color:#fff;font-weight:800;font-size:14.5px;padding:.35em 1em}
+.lcards .mcard{flex-direction:row;align-items:center;gap:12px}
+.lcards .mcard .ic{flex:none}
+.lcards .mcard .t{display:flex;flex-direction:column;gap:2px}
+.lcards .mcard .t b{font-size:19px}
+.lcards .mcard .t span{font-size:13px}
+.lcards .mcard .t em{font-style:normal;font-size:12.5px;font-weight:700;color:#4a30b0}
 .pod.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;background:#fff7d6}
 .pod.wide .nm{font-size:26px}.pod.wide .meta{font-size:14.5px}
 .mlist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
@@ -288,9 +300,9 @@ body:not(.owner) .own{display:none!important}
       <button class="sgo" type="button" id="bQuick">Học 10 từ</button>
       <button class="smore" type="button" id="bMore" aria-label="Thêm cách ôn">Thêm</button>
     </div>
-    <h2 class="sec">Học và luyện đề <span class="tag">9 mục</span></h2>
-    <p class="secsub">Từ vựng lấy từ vở ghi, giáo trình English for Mathematics và file 2.11–2.12. Mọi câu đều có lời giải mẫu.</p>
-    <div class="grid" id="learn"></div>
+    <h2 class="sec">Chọn mục ôn</h2>
+    <p class="secsub">Học từ mới có 8 cách luyện, luyện đề thi bốc 15 câu theo form thi. Mọi câu đều có lời giải mẫu.</p>
+    <div class="grid two" id="learn"></div>
     <p class="note" id="syncNote">Tiến độ được lưu trong máy này.</p>
   </main>
 </div>
@@ -326,7 +338,17 @@ body:not(.owner) .own{display:none!important}
       <button class="mcard" type="button" data-m="2"><span class="ic" style="background:#e8336f">⏱</span><b>Làm hết mới xem đáp án</b><span>Như thi thật: làm hết rồi nộp bài mới hiện đáp án và chấm điểm.</span></button>
     </div>
     <div class="fields"><label class="fld">Thời gian<select id="exT"><option value="0">Không giới hạn</option><option value="50" selected>50 phút (như bài kiểm tra)</option><option value="60">60 phút</option><option value="90">90 phút</option></select></label></div>
-    <div class="row"><button class="pbtn psoft" type="button" data-close>Để sau</button><button class="pbtn pgo" type="button" id="bExamGo">Bốc đề</button></div>
+    <div class="row"><button class="pbtn psoft" type="button" id="bExHist" style="margin-right:auto">Lịch sử điểm</button><button class="pbtn psoft" type="button" data-close>Để sau</button><button class="pbtn pgo" type="button" id="bExamGo">Bốc đề</button></div>
+  </div>
+</div>
+
+<!-- học từ mới -->
+<div class="modal" id="mLearn" role="dialog" aria-modal="true" aria-labelledby="mlT">
+  <div class="panel">
+    <h2 id="mlT">Học từ mới</h2>
+    <p class="sub">Từ vựng lấy từ vở ghi, giáo trình English for Mathematics và file 2.11–2.12. Chọn một cách luyện.</p>
+    <div class="mcards lcards" id="learnCards"></div>
+    <div class="row"><button class="pbtn psoft" type="button" data-close>Đóng</button></div>
   </div>
 </div>
 
@@ -534,18 +556,19 @@ function renderHome(){
   const trk = (r, x, n) => `<div class="track"><i class="g" style="width:${r/Math.max(n,1)*100}%"></i><i class="r" style="width:${x/Math.max(n,1)*100}%"></i></div>`;
   const f = qstat('fill'), e = qstat('envi'), v = qstat('vien');
   const seen = W.filter(w => seenW(w.id)).length;
-  $('learn').innerHTML = [
-    pod('flash', '1', '#e8336f', 'Flashcard', 'Lật thẻ như Quizlet', `<b>${W.length}</b> từ · Đã thuộc <b>${kn}</b> · Đã gặp <b>${seen}</b>`, trk(kn, seen - kn, W.length)),
-    pod('match', '2', '#ff8a1f', 'Nối từ vựng', 'Ghép Anh với Việt, tính giờ', U.best.match ? `Kỉ lục: <b>${U.best.match} giây</b> / 6 cặp` : 'Ghép 6 cặp nhanh nhất có thể'),
-    pod('fill', '3', '#2f7cf6', 'Điền từ', 'Giống phần III của đề', `<b>${f.n}</b> câu · Đúng <b>${f.r}</b> · Sai <b>${f.x}</b>`, trk(f.r, f.x, f.n)),
-    pod('vien', '4', '#13a196', 'Việt → Anh', 'Dịch sang tiếng Anh', `<b>${v.n}</b> câu · Đúng <b>${v.r}</b> · Cần xem lại <b>${v.x}</b>`, trk(v.r, v.x, v.n)),
-    pod('envi', '5', '#7b4dff', 'Anh → Việt', 'Dịch sang tiếng Việt', `<b>${e.n}</b> câu · Đúng <b>${e.r}</b> · Cần xem lại <b>${e.x}</b>`, trk(e.r, e.x, e.n)),
-    pod('alg', '6', '#f4a300', 'Bài tập đại số', 'Tự trình bày ra giấy', `<b>${D.alg.length}</b> bài · Đã làm <b>${pstat('a', D.alg)}</b> · có lời giải mẫu`),
-    pod('geo', '7', '#1aa3d9', 'Bài tập hình học', 'Hình phẳng và hình không gian', `<b>${D.geo.length}</b> bài · Đã làm <b>${pstat('g', D.geo)}</b> · có lời giải mẫu`),
-    pod('teach', '★', '#0c9b5e', 'Viết bài giảng', 'Teaching script 120–180 từ', `<b>${D.teach.length}</b> đề · Đã viết <b>${pstat('t', D.teach)}</b> · có bài mẫu`),
-  ].join('');
+  learnItems = [
+    ['flash', '1', '#e8336f', 'Flashcard', 'Lật thẻ như Quizlet', `<b>${W.length}</b> từ · Đã thuộc <b>${kn}</b> · Đã gặp <b>${seen}</b>`, trk(kn, seen - kn, W.length)],
+    ['match', '2', '#ff8a1f', 'Nối từ vựng', 'Ghép Anh với Việt, tính giờ', U.best.match ? `Kỉ lục: <b>${U.best.match} giây</b> / 6 cặp` : 'Ghép 6 cặp nhanh nhất có thể'],
+    ['fill', '3', '#2f7cf6', 'Điền từ', 'Giống phần III của đề', `<b>${f.n}</b> câu · Đúng <b>${f.r}</b> · Sai <b>${f.x}</b>`, trk(f.r, f.x, f.n)],
+    ['vien', '4', '#13a196', 'Việt → Anh', 'Dịch sang tiếng Anh', `<b>${v.n}</b> câu · Đúng <b>${v.r}</b> · Cần xem lại <b>${v.x}</b>`, trk(v.r, v.x, v.n)],
+    ['envi', '5', '#7b4dff', 'Anh → Việt', 'Dịch sang tiếng Việt', `<b>${e.n}</b> câu · Đúng <b>${e.r}</b> · Cần xem lại <b>${e.x}</b>`, trk(e.r, e.x, e.n)],
+    ['alg', '6', '#f4a300', 'Bài tập đại số', 'Tự trình bày ra giấy', `<b>${D.alg.length}</b> bài · Đã làm <b>${pstat('a', D.alg)}</b> · có lời giải mẫu`],
+    ['geo', '7', '#1aa3d9', 'Bài tập hình học', 'Hình phẳng và hình không gian', `<b>${D.geo.length}</b> bài · Đã làm <b>${pstat('g', D.geo)}</b> · có lời giải mẫu`],
+    ['teach', '★', '#0c9b5e', 'Viết bài giảng', 'Teaching script 120–180 từ', `<b>${D.teach.length}</b> đề · Đã viết <b>${pstat('t', D.teach)}</b> · có bài mẫu`],
+  ];
   const last = U.ex[U.ex.length - 1];
-  $('learn').insertAdjacentHTML('afterbegin', `<button class="pod wide" type="button" data-go="exam" style="--c:#e8336f"><div class="top"><span class="ic">✍</span><span class="nm">Luyện đề thi<small>15 câu bốc ngẫu nhiên theo form thi, thang 10 điểm</small></span></div><div class="meta">${last ? `Lần gần nhất: <b>${fmt(last.s)}</b> điểm · ${U.ex.length} đề đã chấm` : 'Chọn: xem đáp án từng câu, hoặc làm hết mới xem'}</div></button>`);
+  $('learn').innerHTML = `<button class="pod hub" type="button" data-go="learnhub" style="--c:#e8336f"><div class="top"><span class="ic">📚</span><span class="nm">Học từ mới<small>Flashcard, nối từ, điền từ, dịch, bài tập, bài giảng</small></span></div><div class="meta">Đã thuộc <b>${kn}</b>/${W.length} từ · Đã làm <b>${qd}</b> câu</div>${trk(kn, seen - kn, W.length)}<span class="go">8 cách luyện</span></button>`
+    + `<button class="pod hub" type="button" data-go="exam" style="--c:#2f7cf6"><div class="top"><span class="ic">✍</span><span class="nm">Luyện đề thi<small>15 câu bốc ngẫu nhiên theo form thi, thang 10 điểm</small></span></div><div class="meta">${last ? `Lần gần nhất: <b>${fmt(last.s)}</b> điểm · Cao nhất <b>${fmt(best)}</b> · ${U.ex.length} đề` : 'Chưa làm đề nào. Bốc đề đầu tiên nào!'}</div><span class="go">2 cách làm đề</span></button>`;
   $('smartLine').innerHTML = dueN ? `<b>${dueN}</b> từ đến hạn ôn lại` : hard ? `${hard} từ hay sai đang chờ bạn` : 'Trắc nghiệm rồi tự gõ, sai thì hỏi lại';
   moreRows = [
     ['hard', '⭐', '#f4a300', 'Từ hay sai & gắn sao', 'Lật lại những từ khó', hard],
@@ -558,7 +581,9 @@ function renderHome(){
   if (c && c.kind === 'exam' && !c.done) { $('bResume').classList.remove('hide'); $('bResume').textContent = `Làm tiếp đề đang dở`; } else $('bResume').classList.add('hide');
   showSync();
 }
-let moreRows = [];
+let moreRows = [], learnItems = [];
+$('learnCards').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; close('mLearn'); const id = b.dataset.l; setTimeout(() => go(id), 30); });
+$('bExHist').onclick = () => { close('mExam'); setTimeout(() => go('hist'), 30); };
 document.querySelector('main').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 $('bMore').onclick = () => { if (!S.me) return openWho(); $('moreList').innerHTML = moreRows.map(([id, ic, c, nm, sm, n]) => `<button class="mrow" type="button" data-more="${id}" style="--c:${c}"><span class="ic">${ic}</span><span class="t"><b>${nm}</b><span>${sm}</span></span><span class="n">${n}</span></button>`).join(''); open('mMore'); };
 $('moreList').addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; close('mMore'); const id = b.dataset.more; setTimeout(() => go(id === 'learnpick' ? 'learn' : id), 30); });
@@ -570,6 +595,7 @@ function go(id){
   if (id === 'wrongq') { const ks = Object.keys(U.q).filter(k => /^[fev]/.test(k) && U.q[k].l === 0); if (!ks.length) return toast('Chưa có câu sai nào. Tuyệt vời!'); return startQ('mix', ks, 'Làm lại câu sai'); }
   if (['alg','geo','teach'].includes(id)) return startProbs(id);
   if (id === 'book') return startBook();
+  if (id === 'learnhub') { $('learnCards').innerHTML = learnItems.map(([id, ic, c, nm, sm, meta]) => `<button class="mcard" type="button" data-l="${id}"><span class="ic" style="background:${c}">${ic}</span><span class="t"><b>${nm}</b><span>${sm}</span><em>${meta.replace(/<[^>]+>/g, '')}</em></span></button>`).join(''); return open('mLearn'); }
   if (id === 'exam' || id === 'ex1' || id === 'ex2') { pickExMode(id === 'ex1' ? 1 : id === 'ex2' ? 2 : (exMode || 1)); return open('mExam'); }
   if (id === 'hist') return showHist();
 }
