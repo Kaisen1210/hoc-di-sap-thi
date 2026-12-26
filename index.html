@@ -77,7 +77,7 @@ h2.sec .tag{font-family:"Be Vietnam Pro";font-size:13px;font-weight:800;backgrou
 .smore{flex:none;border-radius:999px;background:#f1ecff;color:#4a30b0;font-weight:800;font-size:14px;padding:.5em .95em;min-height:46px}
 .smore:hover{background:#e4dbff}
 .smart{flex-wrap:wrap}
-.slen{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:2px dashed #e4dbff;padding:10px 4px 0;font-weight:700;font-size:14.5px;color:#5d5470}
+.slen{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-top:2px dashed #e4dbff;padding:10px 4px 0;font-weight:700;font-size:14.5px;color:#5d5470}
 .slen input{width:96px;border:2px solid #d7cdf8;border-radius:12px;padding:6px 10px;font:800 18px/1.3 "Be Vietnam Pro",sans-serif;text-align:center;background:#fff;color:#4a30b0;min-height:44px}
 
 .grid.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
@@ -303,6 +303,7 @@ body:not(.owner) .own{display:none!important}
       <button class="smain" type="button" id="bQuick"><span class="sic" aria-hidden="true">🧠</span><span class="stx"><b>Ôn thông minh</b><span id="smartLine"></span></span></button>
       <button class="smore" type="button" id="bMore" aria-label="Thêm cách ôn">Thêm</button>
       <label class="slen">Số câu mỗi lượt <input type="number" id="smartN" min="1" step="1" inputmode="numeric" value="10"></label>
+      <div class="slen">Kiểu hỏi <div id="smartT"></div></div>
     </div>
     <h2 class="sec">Chọn mục ôn</h2>
     <p class="secsub">Học từ mới có 8 cách luyện, luyện đề thi bốc 15 câu theo form thi. Mọi câu đều có lời giải mẫu.</p>
@@ -576,7 +577,7 @@ function renderHome(){
   const last = U.ex[U.ex.length - 1];
   $('learn').innerHTML = `<button class="pod hub" type="button" data-go="learnhub" style="--c:#e8336f"><div class="top"><span class="ic">📚</span><span class="nm">Học từ mới<small>Flashcard, nối từ, điền từ, dịch, bài tập, bài giảng</small></span></div></button>`
     + `<button class="pod hub" type="button" data-go="exam" style="--c:#2f7cf6"><div class="top"><span class="ic">✍</span><span class="nm">Luyện đề thi<small>15 câu bốc ngẫu nhiên theo form thi, thang 10 điểm</small></span></div></button>`;
-  $('smartN').value = lenN(); $('smartN').max = W.length;
+  $('smartN').value = lenN(); $('smartN').max = W.length; $('smartT').innerHTML = chipRow('lt', LT, false, [ltVal()]);
   $('smartLine').innerHTML = seen < W.length ? `Còn <b>${W.length - seen}</b> từ mới${dueN ? ` · ${dueN} từ cần ôn` : ''}` : dueN ? `<b>${dueN}</b> từ đến hạn ôn lại` : hard ? `${hard} từ hay sai đang chờ bạn` : 'Trắc nghiệm rồi tự gõ, sai thì hỏi lại';
   moreRows = [
     ['hard', '⭐', '#f4a300', 'Từ hay sai & gắn sao', 'Lật lại những từ khó', hard],
@@ -609,6 +610,7 @@ function go(id){
 }
 $('bQuick').onclick = () => { if (!S.me) return openWho(); if (setLen($('smartN'))) startLearn(W.map(w => w.id), 'Ôn thông minh'); };
 $('smartN').onchange = e => setLen(e.target);
+$('smartT').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; S.pref.lt = b.dataset.v; save(); b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
 
 /* ================= KHUNG CHƠI ================= */
 let P = null, clockT = 0;
@@ -624,12 +626,12 @@ function chipRow(name, items, multi, on){ return `<div class="chips" data-name="
 $('mpkBody').addEventListener('click', e => { const b = e.target.closest('.chips button'); if (!b) return; const row = b.parentElement; if (row.dataset.multi === '1') { if (b.dataset.v === 'all') { row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); } else { b.classList.toggle('on'); row.querySelector('[data-v="all"]') && row.querySelector('[data-v="all"]').classList.remove('on'); if (!row.querySelector('.on')) row.querySelector('button').classList.add('on'); } } else row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
 const chipVals = n => [...$('mpkBody').querySelectorAll(`[data-name="${n}"] .on`)].map(b => b.dataset.v);
 function pickVocab(mode){
-  const T = {flash:['Flashcard', 'Chọn chủ đề và loại từ muốn lật.'], match:['Nối từ vựng', 'Mỗi ván 6 cặp từ, ghép càng nhanh càng tốt.'], learn:['Học thông minh', 'Chọn nghĩa đúng, rồi tự gõ từ tiếng Anh. Từ mới ra trước, từ đã học ít quay lại.']}[mode];
+  const T = {flash:['Flashcard', 'Chọn chủ đề và loại từ muốn lật.'], match:['Nối từ vựng', 'Mỗi ván 6 cặp từ, ghép càng nhanh càng tốt.'], learn:['Học thông minh', 'Trộn các kiểu: chọn nghĩa đúng trước, thuộc dần thì tự gõ. Gõ từ tiếng Anh: câu nào cũng cho nghĩa tiếng Việt để bạn gõ từ.']}[mode];
   $('mpkT').textContent = T[0]; $('mpkS').textContent = T[1];
   $('mpkBody').innerHTML = `${grpRow(W)}<h3>Chủ đề</h3>${chipRow('top', [['all', 'Tất cả']].concat(Object.entries(TOP)), true, ['all'])}
     <h3>Loại từ</h3>${chipRow('flt', [['all', 'Tất cả'], ['new', 'Chưa thuộc'], ['hard', 'Hay sai'], ['star', 'Gắn sao']], false, ['all'])}
     ${mode === 'flash' ? `<h3>Mặt trước của thẻ</h3>${chipRow('front', [['en', 'Tiếng Anh'], ['vi', 'Tiếng Việt']], false, ['en'])}<label class="chk"><input type="checkbox" id="pkShuf" checked><span>Trộn thứ tự thẻ</span></label>` : ''}
-    ${mode === 'learn' ? `<div class="fields"><label class="fld">Số câu mỗi lượt<input type="number" id="pkLen" min="1" max="${W.length}" step="1" inputmode="numeric" value="${lenN()}"></label></div>` : ''}`;
+    ${mode === 'learn' ? `<h3>Kiểu hỏi</h3>${chipRow('lt', LT, false, [ltVal()])}<div class="fields"><label class="fld">Số câu mỗi lượt<input type="number" id="pkLen" min="1" max="${W.length}" step="1" inputmode="numeric" value="${lenN()}"></label></div>` : ''}`;
   pickCb = () => {
     const g = grpVal(), tops = chipVals('top'), f = chipVals('flt')[0];
     let ws = W.filter(w => inG(w, g) && (tops.includes('all') || tops.includes(w.t)));
@@ -638,7 +640,7 @@ function pickVocab(mode){
     const ids = ws.map(w => w.id);
     if (mode === 'flash') startFlash($('pkShuf').checked ? shuffle(ids) : ids, {front: chipVals('front')[0], title:'Flashcard'});
     if (mode === 'match') { if (ids.length < 3) { toast('Cần ít nhất 3 từ để chơi nối từ.'); return false; } startMatch(ids); }
-    if (mode === 'learn') { if (!setLen($('pkLen'))) return false; startLearn(ids, 'Học thông minh'); }
+    if (mode === 'learn') { if (!setLen($('pkLen'))) return false; S.pref.lt = chipVals('lt')[0]; save(); startLearn(ids, 'Học thông minh'); }
   };
   open('mPick');
 }
@@ -735,6 +737,7 @@ function matchDone(){
 }
 
 /* ================= HỌC THÔNG MINH ================= */
+const LT = [['mix', 'Trộn các kiểu'], ['type', 'Gõ từ tiếng Anh']], ltVal = () => S.pref.lt || 'mix';
 const lenN = () => S.pref.len || 10;
 function setLen(el){ const n = Math.floor(+el.value), ok = n >= 1; if (ok) { S.pref.len = Math.min(n, W.length); save(); } else toast(`Nhập số câu từ 1 đến ${W.length} nhé.`); el.value = lenN(); return ok; }
 function startLearn(pool, title){
@@ -747,14 +750,14 @@ function startLearn(pool, title){
   const old = Math.max(Math.round(n * .2), n - fresh.length), back = due.slice(0, old);
   const pick = shuffle(back.concat(fresh.slice(0, n - back.length)));
   pick.push(...later.slice(0, n - pick.length));
-  P = {kind:'learn', pool, queue:pick.slice(), set:pick, done:[], miss:{}, n:0, title};
-  showPlay(title, `${pick.length} từ`);
+  P = {kind:'learn', pool, queue:pick.slice(), set:pick, done:[], miss:{}, n:0, title, lt:ltVal()};
+  showPlay(title, `${pick.length} từ${P.lt === 'type' ? ' · Gõ từ tiếng Anh' : ''}`);
   learnNext();
 }
 function learnNext(){
   if (!P.queue.length) return learnEnd();
   const id = P.queue[0], w = wordById(id), b = (U.w[id] || {}).b || 0;
-  const type = P.miss[id] ? (P.miss[id] % 2 ? 'mcEN' : 'type') : b <= 1 ? 'mcVI' : b === 2 ? 'mcEN' : 'type';
+  const type = P.lt === 'type' ? 'type' : P.miss[id] ? (P.miss[id] % 2 ? 'mcEN' : 'type') : b <= 1 ? 'mcVI' : b === 2 ? 'mcEN' : 'type';
   P.curT = type; P.n++;
   bar(P.done.length / P.set.length); $('pinfo').textContent = `${P.done.length}/${P.set.length}`;
   const same = W.filter(x => x.id !== id && x.t === w.t), others = shuffle(same.length >= 3 ? same : W.filter(x => x.id !== id)).slice(0, 3);
